@@ -75,6 +75,78 @@ except requests.RequestException as e:
 ##Сервер получил заголовок: Bearer test123
 
 
+d = {"name": "Anna", "age": 25}
+
+r1 = requests.post("https://httpbin.org/post", data=d, timeout=10)
+r2 = requests.post("https://httpbin.org/post", json=d, timeout=10)
+
+print("data=:")
+print("  form:", r1.json()["form"])
+print("  json:", r1.json()["json"])
+
+print("json=:")
+print("  form:", r2.json()["form"])
+print("  json:", r2.json()["json"])
+
+##->
+##data=:
+##  form: {'age': '25', 'name': 'Anna'}
+##  json: None
+##json=:
+##  form: {}
+##  json: {'age': 25, 'name': 'Anna'}
 
 
+#################################################
 
+## HW
+
+##Создайте файл day3_final.py и напишите функцию send_message(text), которая:
+##Читает ключ API_KEY из .env. Если ключа нет, программа завершается с понятным сообщением
+##(raise SystemExit(...)).
+##Отправляет POST на https://httpbin.org/post с телом {"text": text} через json=
+##и с заголовком Authorization: Bearer <ключ>.
+##Использует timeout=10 и raise_for_status().
+##Возвращает словарь ответа, а при ошибке печатает сообщение и возвращает None.
+##Не повторяет запрос при таймауте (вы знаете, почему).
+##
+##Под функцией вызовите её с текстом «Привет, сервер» и выведите из ответа:
+##то, что сервер получил в теле: result["json"];
+##то, что сервер получил в заголовке: result["headers"]["Authorization"].
+
+def send_message(text):
+    load_dotenv()
+    api_key = os.getenv("API_KEYY")
+    if api_key is None:
+        raise SystemExit("api key is not found")
+
+    headers = {"Authorization": f"Bearer {api_key}"}
+    data = {"text": text}
+
+    try:
+        response = requests.post(
+            "https://httpbin.org/post",
+            json=data,
+            headers=headers,
+            timeout=10,
+        )
+        response.raise_for_status()
+        return response.json()
+    except requests.Timeout:
+        print("Сервер не ответил вовремя")
+    except requests.HTTPError as e:
+        print(f"HTTP-ошибка: {e}")
+    except requests.RequestException as e:
+        print(f"Ошибка запроса: {e}")
+    return None
+
+    
+# check
+result = send_message("Привет, сервер")
+if result:
+    print(result["json"])                       # {'text': 'Привет, сервер'}
+    print(result["headers"]["Authorization"])   # Bearer test123
+
+
+ 
+    
