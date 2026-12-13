@@ -58,9 +58,21 @@ if api_key is None:
 else:
     print("Ключ найден, длина:", len(api_key))      # Ключ найден, длина: 7
 
-    
+headers = {"Authorization": f"Bearer {api_key}"}
 
+try:
+    response = requests.get("https://httpbin.org/headers", headers=headers, timeout=10)
+    response.raise_for_status()
+    data = response.json()
+    print(data, end="\n")
+    print("Сервер получил заголовок:", data["headers"]["Authorization"])
+except requests.RequestException as e:
+    print(f"Ошибка запроса: {e}")
 
+##{'headers': {'Accept': '*/*', 'Accept-Encoding': 'gzip, deflate',
+##             'Authorization': 'Bearer test123', 'Host': 'httpbin.org',
+##             'User-Agent': 'python-requests/2.32.3'}}
+##Сервер получил заголовок: Bearer test123
 
 
 
