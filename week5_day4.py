@@ -141,6 +141,7 @@ print("--------------------------------------------------------------")
 # --------------------------------------------------------------------- #
 
 
+#  Step 5
 #  Неделя 5, день 4, шаг 5: сохраняем курсы в файл
 
 ## Программа запускается и ищет файл с курсами.
@@ -154,7 +155,6 @@ print("--------------------------------------------------------------")
 
 import json
 import time
-
 
 def save_prices(prices):
     data = {"saved_at": time.time(), "prices": prices}
@@ -181,15 +181,17 @@ print("----------------------\n")
 
 # ---------------------------------------------------- #
 
+CACHE_FILE = "rates_cache.json"
+
 def save_cache(rates):
     data = {"saved_at": time.time(), "rates": rates}
-    with open("rates_cache.json", "w", encoding="utf-8") as f:
+    with open(CACHE_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
 
 
-def load_rates():
+def load_cache():
     try:
-        with open("rates_cache.json", "r", encoding="utf-8") as f:
+        with open(CACHE_FILE, "r", encoding="utf-8") as f:
             return json.load(f)
     except FileNotFoundError:
         return None
@@ -197,7 +199,7 @@ def load_rates():
 
 # check
 
-cache = load_rates()
+cache = load_cache()
 if cache is None:
     rates = fetch_rates()
     if rates is None:
@@ -220,11 +222,66 @@ while True:
         print(f"Валюта {currency} не найдена")
 
 
+print("------- End Step 5 -----------\n")
+
+# ---------------------------------------------------- #
+
+# Step 6
+# Неделя 5, день 4, шаг 6 из 6: срок годности данных
+
+# Задание: срок годности для курсов
+
+# Проверки идут после действия, а не до него.
 
 
+MAX_AGE = 24 * 60 * 60
+CACHE_FILE = "rates_cache.json"
 
+def is_fresh(cache, max_age):
+    age = time.time() - cache["saved_at"]
+    return age < max_age
 
+##milk = {"name": "milk", "bought_at": time.time() - 7 * 24 * 60 * 60}
+##if is_fresh(milk, MAX_AGE):
+ 
 
+##Измените основной блок перед циклом.
+##Скачивать курсы нужно в двух случаях:
+##файла нет (cache is None);
+##файл есть, но устарел.
+
+    
+# check
+
+cache = load_cache()
+
+if cache is not None and is_fresh(cache, MAX_AGE):
+    age = int(time.time() - cache["saved_at"])
+    print(f"Беру курсы из файла. Возраст данных: {age} сек.")
+    rates = cache["rates"]
+else:
+    rates = fetch_rates()
+    if rates is not None:
+        save_cache(rates)
+    elif cache is not None:
+        print("Не удалось обновить курсы, использую старые")
+        rates = cache["rates"]
+    else:
+        raise SystemExit("Нет интернета и нет сохранённых курсов")
+
+# --- диалог с пользователем ---
+
+while True:
+    currency = input("Введите код валюты (q для выхода): ").strip().upper()
+    if currency == "Q":
+        break
+    if currency == "":
+        continue
+    rate = rates.get(currency)
+    if rate is not None:
+        print(f"1 USD = {rate} {currency}")
+    else:
+        print(f"Валюта {currency} не найдена")
 
 
 
