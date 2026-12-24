@@ -37,6 +37,9 @@ except requests.RequestException as e:
     print(print(f"Ошибка запроса: {e}"))
 print("--------------------------------------------------------------")
 
+# --------------------------------------------------------------------- #
+
+
 # Step 2
 
 def get_rate(currency):
@@ -68,6 +71,140 @@ print(get_rate("eur"))
 print(get_rate("ILS"))
 print(get_rate("ABC"))
 print(get_rate("  usd "))
+
+##  Сохраните в Git: git status, git add ., git commit -m "Add get_rate function", git push
+
+print("--------------------------------------------------------------")
+
+# --------------------------------------------------------------------- #
+
+
+# Step 3
+
+while True:    
+    currency = input("Введите код валюты: ").strip().upper()
+    if currency == "Q":
+        break
+    if currency == "":
+        continue
+    rate = get_rate(currency)
+    if rate is not None:
+        print(f"1 USD = {rate} {currency}")
+
+
+# ---------------------------------------------------------- #
+
+# Step 4
+# Неделя 5, день 4, шаг 4: скачать один раз, пользоваться много раз
+
+def fetch_rates():
+    print("Скачиваю курсы с сервера...")
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+        return data["rates"]
+    except requests.Timeout:
+        print("Сервер не ответил вовремя")
+        return None
+    except requests.HTTPError as e:
+        print(f"HTTP-ошибка: {e}")
+        return None
+    except requests.RequestException as e:
+        print(f"Ошибка запроса: {e}")
+        return None
+
+
+# check 
+
+rates = fetch_rates()
+if rates is None:
+    raise SystemExit("Не удалось получить курсы")
+
+while True:    
+    currency = input("Введите код валюты: ").strip().upper()
+    if currency == "Q":
+        break
+    if currency == "":
+        continue
+    rate = rates.get(currency)
+    if rate is not None:
+        print(f"1 USD = {rate} {currency}")
+    else:
+        print("Валюта ... не найдена")
+
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
