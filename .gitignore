@@ -1,3 +1,5 @@
 .env
 __pycache__/
+rates_cache.json
+prices_cache.json
 

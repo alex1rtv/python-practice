@@ -3,8 +3,8 @@
 # Week 5  Lesson 4
 
 # imports
-import requests
 
+import requests
 
 # ---------------------------------------------------------------- #
 
@@ -91,11 +91,13 @@ while True:
     if rate is not None:
         print(f"1 USD = {rate} {currency}")
 
+print("--------------------------------------------------------------")
 
-# ---------------------------------------------------------- #
+# --------------------------------------------------------------------- #
+
 
 # Step 4
-# Неделя 5, день 4, шаг 4: скачать один раз, пользоваться много раз
+# Неделя 5, день 4, шаг 4: скачать один раз все курсы, пользоваться много раз
 
 def fetch_rates():
     print("Скачиваю курсы с сервера...")
@@ -134,18 +136,88 @@ while True:
         print("Валюта ... не найдена")
 
         
+print("--------------------------------------------------------------")
+
+# --------------------------------------------------------------------- #
 
 
+#  Неделя 5, день 4, шаг 5: сохраняем курсы в файл
+
+## Программа запускается и ищет файл с курсами.
+## Файла нет: скачивает с сервера и сохраняет в файл.
+## Файл есть: берёт курсы из него, в интернет не ходит.
+## Вместе с курсами сохраним время записи
+
+## Функция time.time() возвращает текущее время числом: сколько секунд прошло
+## с 1 января 1970 года, число легко сохранить в JSON и легко сравнивать.
 
 
+import json
+import time
 
 
+def save_prices(prices):
+    data = {"saved_at": time.time(), "prices": prices}
+    with open("prices_cache.json", "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
 
 
+def load_prices():
+    try:
+        with open("prices_cache.json", "r", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return None
 
 
+cache = load_prices()
+if cache is None:
+    print("Файла нет, создаю")
+    save_prices({"apple": 10, "bread": 5})
+else:
+    print("Беру из файла:", cache["prices"])
+
+print("----------------------\n")
+
+# ---------------------------------------------------- #
+
+def save_cache(rates):
+    data = {"saved_at": time.time(), "rates": rates}
+    with open("rates_cache.json", "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
 
 
+def load_rates():
+    try:
+        with open("rates_cache.json", "r", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return None
+
+
+# check
+
+cache = load_rates()
+if cache is None:
+    rates = fetch_rates()
+    if rates is None:
+        raise SystemExit("Не удалось получить курсы")
+    save_cache(rates)
+else:
+    print("Беру курсы из файла")
+    rates = cache["rates"]
+        
+while True:      
+    currency = input("Введите код валюты: ").strip().upper()
+    if currency == "Q":
+        break
+    if currency == "":
+        continue
+    rate = rates.get(currency)
+    if rate is not None:
+        print(f"1 USD = {rate} {currency}")
+    else:
+        print(f"Валюта {currency} не найдена")
 
 
 
