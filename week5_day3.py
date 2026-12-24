@@ -18,7 +18,6 @@ print(response.json())
 ##Создайте файл, запустите код и пришлите мне, что вывелось в терминале.
 ##Потом измените title и body на свои слова, запустите ещё раз и убедитесь,
 ##что в ответе ваши новые слова.
-##Ответьте одной фразой: чем POST отличается от GET?
 
 
 def create_post(title, body, user_id):
@@ -61,7 +60,8 @@ else:
 headers = {"Authorization": f"Bearer {api_key}"}
 
 try:
-    response = requests.get("https://httpbin.org/headers", headers=headers, timeout=10)
+    response = requests.get("https://httpbin.org/headers", headers=headers,
+                            timeout=10)
     response.raise_for_status()
     data = response.json()
     print(data, end="\n")
@@ -116,7 +116,7 @@ print("  json:", r2.json()["json"])
 
 def send_message(text):
     load_dotenv()
-    api_key = os.getenv("API_KEYY")
+    api_key = os.getenv("API_KEY")
     if api_key is None:
         raise SystemExit("api key is not found")
 
