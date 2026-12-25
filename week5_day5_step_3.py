@@ -92,7 +92,7 @@ count = update_rate(conn, "ABC", 1.0)
 print("Обновлено строк:", count)
 
 count = delete_rate(conn, "EUR")
-print("Deleted строк:", count)
+print("Удалено строк:", count)
 
 print(f"EUR rate: {get_rate(conn, 'EUR')}")
 
