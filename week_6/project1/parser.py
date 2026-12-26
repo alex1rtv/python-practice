@@ -1,19 +1,25 @@
 
 import time
-from urllib.parse import urljoin
-
 import requests
+from urllib.parse import urljoin
+from openpyxl.styles import Font
+from openpyxl import Workbook
 from bs4 import BeautifulSoup
+
 
 headers = {"User-Agent": "Mozilla/5.0"}
 url = "https://books.toscrape.com/"
 rows = []
-
 stars = {"One": 1, "Two": 2, "Three": 3, "Four": 4, "Five": 5}
 
 while url:
-    response = requests.get(url, headers=headers, timeout=10)
-    response.raise_for_status()
+    try:
+        response = requests.get(url, headers=headers, timeout=10)
+        response.raise_for_status()
+    except requests.RequestException as error:
+        print(f"Ошибка на {url}: {error}")
+        break
+    
     soup = BeautifulSoup(response.content, "html.parser")
 
     books = soup.select("article.product_pod")
@@ -30,10 +36,55 @@ while url:
         url = urljoin(url, next_link["href"])
     else:
         url = None
-    
+
     time.sleep(0.2)
+
+
+# main
+if not rows:
+    print("Нет данных, файл не сохранён")
+    raise SystemExit
 
 print("Oбщее количество книг: ", len(rows))
 
-for row in rows[:3]:
-    print(row)
+# save to excel file
+wb = Workbook()
+ws = wb.active
+ws.title = "Books"
+ws.append(["Название", "Цена", "Рейтинг", "Наличие"])
+
+for row in rows:
+    ws.append(row)
+    
+ws.column_dimensions["A"].width = 30
+
+for cell in ws["B"][1:]:
+    cell.number_format = "0.00"
+
+for cell in ws[1]:
+    cell.font = Font(bold=True)
+
+ws.freeze_panes = "A2"
+ws.auto_filter.ref = ws.dimensions
+
+wb.save("books.xlsx")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
