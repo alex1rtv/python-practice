@@ -39,6 +39,7 @@ with sync_playwright() as p:
 
 wb = Workbook()
 ws = wb.active
+ws.title = "Цитаты"
 ws.append(["Автор", "Цитата", "Теги"])
 
 for row in rows:
